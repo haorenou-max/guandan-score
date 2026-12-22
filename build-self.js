@@ -17,7 +17,9 @@ const bundle = core + '\n' + app + '\n' +
   "const root = ReactDOM.createRoot(document.getElementById('root'));\nroot.render(<WebApp />);\n";
 
 const compiled = Babel.transform(bundle, {
-  presets: [['react', {}]],
+  /* 必须 classic：新版 preset-react 默认 automatic，会产出 import "react/jsx-runtime"，
+     普通 <script> 里跑不了（React 是 UMD 全局，不是 ESM） */
+  presets: [['react', { runtime: 'classic' }]],
   filename: 'app.jsx',
   compact: false,
   comments: true,
