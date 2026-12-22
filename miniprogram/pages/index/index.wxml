@@ -1,0 +1,162 @@
+<view class="app">
+  <view class="header">
+    <view class="header-left">
+      <view class="header-title">掼蛋记分器</view>
+      <view class="header-sub {{isWinnerLine ? 'win' : ''}}">{{headerSub}}</view>
+    </view>
+    <!-- 撤销、重开只属于记分页；记录页每行自带撤销，规则页只留规则 -->
+    <view wx:if="{{tab === 'score'}}" class="header-actions">
+      <view wx:if="{{hasHistory}}" class="ghost-btn undo" bindtap="onUndo">撤销</view>
+      <view class="ghost-btn" bindtap="onReset">重开</view>
+    </view>
+  </view>
+
+  <view class="main">
+    <!-- 提示条只在记分页出现：它压在牌面空白处，放到滚动页会挡住列表 -->
+    <view wx:if="{{flash && tab === 'score'}}" class="flash" bindtap="dismissFlash">{{flash}}</view>
+
+    <!-- 记分 -->
+    <view wx:if="{{tab === 'score'}}" class="score">
+      <view class="group">
+        <view class="face red">
+          <view class="face-top">
+            <text class="suit-label">RED SUIT</text>
+            <text class="face-status">{{weStatus}}</text>
+          </view>
+          <view class="face-level">我方级 {{weLevel}}</view>
+          <view class="suit-mark">♥</view>
+        </view>
+        <view class="place-row we">
+          <view
+            wx:for="{{places}}"
+            wx:key="key"
+            class="place-btn {{weSel[index] ? 'on' : ''}}"
+            data-team="0"
+            data-place="{{item.key}}"
+            bindtap="onPick"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="paper">
+        <view class="paper-label">本副全场打</view>
+        <view class="paper-level-row">
+          <view class="paper-level {{levelOwnerCls}}">{{current}}</view>
+          <view wx:if="{{aBadge}}" class="a-badge {{aBadgeCls}}">{{aBadge}}</view>
+        </view>
+        <view class="paper-source">{{playSource}}</view>
+        <!-- 提示条出现时先让位，避免同一句话叠两遍 -->
+        <view class="paper-tip" wx:if="{{!flash}}">{{pending}}</view>
+      </view>
+
+      <view class="group">
+        <view class="face black">
+          <view class="face-top">
+            <text class="suit-label">BLACK SUIT</text>
+            <text class="face-status">{{themStatus}}</text>
+          </view>
+          <view class="face-level">对方级 {{themLevel}}</view>
+          <view class="suit-mark">♠</view>
+        </view>
+        <view class="place-row them">
+          <view
+            wx:for="{{places}}"
+            wx:key="key"
+            class="place-btn {{themSel[index] ? 'on' : ''}}"
+            data-team="1"
+            data-place="{{item.key}}"
+            bindtap="onPick"
+          >{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 记录：两队级路 + 每副流水 -->
+    <scroll-view wx:elif="{{tab === 'log'}}" scroll-y class="page-scroll">
+      <view class="eyebrow">ROUND LOG</view>
+      <view class="page-title">全部记录</view>
+
+      <view wx:for="{{trail}}" wx:key="team" class="trail-row">
+        <view class="trail-tag {{item.cls}}">{{item.levelLabel}}</view>
+        <view class="trail-cells">
+          <view
+            wx:for="{{item.cells}}"
+            wx:for-item="cell"
+            wx:for-index="ci"
+            wx:key="lv"
+            class="trail-cell {{cell.cls}}"
+          >{{cell.lv}}</view>
+        </view>
+      </view>
+
+      <view class="log-summary">
+        <view class="log-sum-num {{levelOwnerCls}}">{{current}}</view>
+        <view class="log-sum-body">
+          <view>{{playSource}}</view>
+          <view class="log-sum-sub">共 {{historyCount}} 副 · {{segLabel}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{!hasHistory}}" class="empty">空空的，去首页点两下试试。</view>
+
+      <view class="log-list">
+        <block wx:for="{{historyGroups}}" wx:key="seg">
+        <view wx:if="{{item.showDivider}}" class="divider">
+          <view class="divider-line"></view>
+          <text>过 A 后新局 · 从打 2 开始</text>
+          <view class="divider-line"></view>
+        </view>
+        <view wx:for="{{item.items}}" wx:for-item="h" wx:key="id" class="hist-row">
+          <view class="badge {{h.badgeCls}}">{{h.badge}}</view>
+          <view class="hist-body">
+            <view class="hist-title">{{h.title}}
+              <text wx:if="{{h.passedLabel}}" class="hist-pass">{{h.passedLabel}}</text>
+            </view>
+            <view class="hist-sub">{{h.sub}}</view>
+            <view wx:if="{{h.failedLabel}}" class="hist-fail">{{h.failedLabel}}</view>
+          </view>
+          <view class="undo-btn" data-id="{{h.id}}" bindtap="onUndoTo">撤销</view>
+        </view>
+      </block>
+      </view>
+    </scroll-view>
+
+    <!-- 规则 -->
+    <scroll-view wx:else scroll-y class="page-scroll">
+      <view class="eyebrow">RULES / QUICK CARD</view>
+      <view class="page-title">几句话讲清规则</view>
+
+      <view class="section-title">过 A 模式</view>
+      <view class="mode-grid">
+        <view
+          wx:for="{{modes}}"
+          wx:key="key"
+          class="mode-btn {{mode === item.key ? 'on' : ''}}"
+          data-mode="{{item.key}}"
+          bindtap="onMode"
+        >{{item.label}}</view>
+      </view>
+      <view class="mode-rule">{{modeRule}}。切换只清冲 A 次数，不清级数。</view>
+
+      <view wx:for="{{ruleSections}}" wx:key="title" class="rule-section">
+        <view class="section-title accent">{{item.title}}</view>
+        <view wx:for="{{item.rows}}" wx:for-item="row" wx:key="k" class="rule-row">
+          <text>{{row.k}}</text>
+          <text class="rule-v">{{row.v}}</text>
+        </view>
+      </view>
+
+      <view class="rule-note">红桃级牌是「逢人配」，能当除大小王外的任意牌。</view>
+    </scroll-view>
+  </view>
+
+  <view class="nav">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="nav-item {{tab === item.key ? 'on' : ''}}"
+      data-tab="{{item.key}}"
+      bindtap="switchTab"
+    >{{item.label}}</view>
+  </view>
+</view>

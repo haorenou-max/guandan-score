@@ -1,0 +1,15 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "掼蛋记分器",
+    "navigationBarBackgroundColor": "#0F1112",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#0F1112",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

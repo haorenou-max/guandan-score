@@ -1,0 +1,27 @@
+# 本地产物与截图
+.DS_Store
+*.png
+*.jpg
+
+# 设计探索与旧版演示
+design-demos/
+refs/
+screens-dir*.jsx
+directions.md
+spec.md
+product-facts.md
+verify.py
+verify-rules.py
+build.py
+build-web.py
+
+# 构建中间产物（网页版单文件在仓库根 index.html）
+web/
+掼蛋记分器.html
+
+# 小程序本地私有配置
+miniprogram/project.private.config.json
+miniprogram/.workbuddy/
+
+# 依赖
+node_modules/
